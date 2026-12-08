@@ -2,3 +2,10 @@ venv
 .Rproj.user
 **/.DS_Store
 
+
+# pipeline environments, models and outputs
+.venv/
+.venv-vtc/
+models/
+__pycache__/
+*.egg-info/

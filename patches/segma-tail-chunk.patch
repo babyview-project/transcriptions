@@ -1,0 +1,13 @@
+diff --git a/src/segma/inference.py b/src/segma/inference.py
+index fcfb9f3..2b557b8 100644
+--- a/src/segma/inference.py
++++ b/src/segma/inference.py
+@@ -193,7 +193,7 @@ def apply_model_on_audio(
+     last_start_position = chunkyfier.chunk_start_i(
+         n_full_batches * batch_size + chunkyfier.get_n_fitting_chunks(leftover_frames)
+     )
+-    if n_frames_audio - last_start_position > chunkyfier.cnn_settings.rf_step:
++    if n_frames_audio - last_start_position >= 400:  # backport of upstream fix (MarvinLvn/segma e6cebc5): tail must span one receptive field
+         # ==========================================
+         last_audio_t = prepare_audio(
+             audio_path,
