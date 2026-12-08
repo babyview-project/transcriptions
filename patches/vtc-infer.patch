@@ -1,0 +1,58 @@
+diff --git a/scripts/infer.py b/scripts/infer.py
+index be624f7..c65f09c 100644
+--- a/scripts/infer.py
++++ b/scripts/infer.py
+@@ -134,9 +134,16 @@ def merge_segments(
+             (merged_out_p / uri).with_suffix(".rttm").touch()
+ 
+ 
+-def check_audio_files(audio_files_to_process: list[Path]) -> None:
+-    """Fails if the audios are not sampled at 16_000 Hz and contain more than one channel."""
+-
++def check_audio_files(audio_files_to_process: list[Path], min_duration_s: float = 0.01) -> list[Path]:
++    """Fails if the audios are not sampled at 16_000 Hz and contain more than one channel.
++    Returns list of valid audio files (excluding files that are too short).
++    
++    Args:
++        audio_files_to_process: List of audio file paths to check
++        min_duration_s: Minimum duration in seconds. Files shorter than this will be skipped.
++    """
++    valid_files = []
++    
+     for wav_p in audio_files_to_process:
+         info = torchaudio.info(uri=wav_p)
+         # NOTE - check that the audio is valid
+@@ -148,6 +155,16 @@ def check_audio_files(audio_files_to_process: list[Path]) -> None:
+             raise ValueError(
+                 f"file `{wav_p}` has more than one channel. You can average your channels or use another channel reduction technique."
+             )
++        
++        # Check minimum duration
++        duration_s = info.num_frames / info.sample_rate
++        if duration_s < min_duration_s:
++            print(f"Warning: Skipping `{wav_p}` - duration ({duration_s:.4f}s) is shorter than minimum ({min_duration_s}s)")
++            continue
++        
++        valid_files.append(wav_p)
++    
++    return valid_files
+ 
+ 
+ def main(
+@@ -218,14 +235,14 @@ def main(
+         raw_rttm_file_dfs = []
+         for rttm_file in raw_rttm_file_p:
+             raw_rttm_file_dfs.append(load_rttm(rttm_file))
+-        pl.concat(raw_rttm_file_dfs).write_csv(output / "raw_rttm.csv")
++        pl.concat([d for d in raw_rttm_file_dfs if d.height] or raw_rttm_file_dfs).write_csv(output / "raw_rttm.csv")
+ 
+         # NOTE - merged RTTMs
+         rttm_file_p = sorted(list((output / "rttm").glob("*.rttm")))
+         rttm_file_dfs = []
+         for rttm_file in rttm_file_p:
+             rttm_file_dfs.append(load_rttm(rttm_file))
+-        pl.concat(rttm_file_dfs).write_csv(output / "rttm.csv")
++        pl.concat([d for d in rttm_file_dfs if d.height] or rttm_file_dfs).write_csv(output / "rttm.csv")
+ 
+ 
+ if __name__ == "__main__":

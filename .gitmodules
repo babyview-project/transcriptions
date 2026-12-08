@@ -1,0 +1,8 @@
+[submodule "third_party/VTC"]
+	path = third_party/VTC
+	url = https://github.com/LAAC-LSCP/VTC.git
+	ignore = dirty
+[submodule "third_party/segma"]
+	path = third_party/segma
+	url = https://github.com/arxaqapi/segma.git
+	ignore = dirty
